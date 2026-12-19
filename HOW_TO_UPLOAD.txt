@@ -1,0 +1,14 @@
+BABY CEO CITY 3D v4 — ANIMATION PERFECTION EDITION (SINGLE FOLDER — ZERO SUBFOLDERS)
+====================================================================================
+What's New in v4:
+- 500/500 Direct In-World 3D Animated Activities (Memory Magic Cups & Patience Breathing Lotus + Launchable Mini-Rocket now animate directly in 3D!)
+- 81/81 Custom 3D Prop Models (0 fallback cubes: added pebble, playdough, flashlight, key_gold)
+- Animation Polish: natural breathing, eye blinking, elastic squash-and-stretch landing, smooth parabolic item arcs, conveyor-belt gliding, water splash rings, rising steam puffs, flying 3D gold coins, and silky framerate-independent Close-Up Action-Cam!
+- Precision Room Audit: fixed all 10 kitchen/playroom/workshop/art-studio edge cases across the 500 missions.
+
+HOW TO UPLOAD TO GITHUB & BUILD ANDROID APK:
+1. Unzip BabyCEO_City_3D_v4_Single_Folder.zip.
+2. Open your GitHub repository -> "Add file" -> "Upload files" -> upload ALL files directly into the root folder.
+3. Click "Add file" -> "Create new file" -> type: .github/workflows/build-apk.yml
+4. Copy-paste the contents of build-apk.yml into it and Commit.
+5. Open the GitHub Actions tab -> Run workflow -> Download your BabyCEO-3D-City-Android-APK!

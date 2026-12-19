@@ -1,0 +1,17 @@
+{
+  "name": "baby-ceo-city-3d",
+  "version": "4.0.0",
+  "description": "Baby CEO City 3D v4 \u2014 Animation Perfection Edition (500 Direct 3D Animated Missions, 14 Scenes, 81 Custom Props)",
+  "scripts": {
+    "android:init": "npx cap add android && npx cap sync android",
+    "android:sync": "npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/core": "6.1.2",
+    "@capacitor/android": "6.1.2",
+    "three": "0.152.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "6.1.2"
+  }
+}

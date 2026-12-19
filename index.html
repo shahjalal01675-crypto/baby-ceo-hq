@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
+  <meta name="theme-color" content="#1e3c72" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Baby CEO City 3D — Open-World Bilingual Habit Game</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icon-192.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- FULLSCREEN 3D OPEN-WORLD CITY -->
+  <div id="world-canvas"></div>
+
+  <!-- TOP HUD: MINI-MAP + COINS + CONTROLS -->
+  <div class="hud-top">
+    <div class="hud-left">
+      <canvas id="minimap" width="132" height="132" title="Baby CEO City Radar"></canvas>
+      <div class="hud-stats-col">
+        <div class="pill gold">🪙 <span id="hud-coins">30</span></div>
+        <div class="pill">🔥 <span id="hud-streak">1</span></div>
+      </div>
+    </div>
+    <div class="hud-right">
+      <button class="hud-btn active" id="btn-en">EN</button>
+      <button class="hud-btn" id="btn-bn">বাংলা</button>
+      <button class="hud-btn" id="btn-sound" title="Sound">🔊</button>
+      <button class="hud-btn" id="btn-night" title="Day / Night">☀️</button>
+      <button class="hud-btn" id="btn-design" title="Room & Office Designer">🎨</button>
+      <button class="hud-btn parent-btn" id="btn-parent" title="Parent Mode">
+        🔒<span class="badge-dot" id="pending-dot">0</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- COMPACT MISSION STRIP & QUICK-TRAVEL ZONE BAR -->
+  <div class="top-mission-wrap">
+    <div class="mission-bar">
+      <div class="mb-row">
+        <span class="mb-pill" id="m-pillar-pill">⚖️ Bedroom • 0/1</span>
+        <div style="display:flex;gap:4px;">
+          <button class="mini-act gray" id="btn-lv">LV 1 • +10</button>
+          <button class="mini-act gray" id="btn-next" title="Next Mission">⏭</button>
+        </div>
+      </div>
+      <div class="mb-title" id="m-title">Loading Baby CEO City 3D...</div>
+      <p class="mb-desc" id="m-desc"></p>
+      <div class="mb-actions">
+        <button class="mini-act" id="btn-listen">🔊 <span data-i18n="listen">Listen</span></button>
+        <button class="mini-act orange" id="btn-goto">📍 <span data-i18n="goto">Go There</span></button>
+        <button class="mini-act purple" id="btn-hint">🤖 <span data-i18n="hint">Hint</span></button>
+        <button class="mini-act green" id="btn-done">✅ <span data-i18n="done">I Did It!</span></button>
+      </div>
+    </div>
+
+    <div class="travel-strip">
+      <button class="travel-chip" data-jump="bedroom">🛏️ Bed</button>
+      <button class="travel-chip" data-jump="bathroom">🛁 Bath</button>
+      <button class="travel-chip" data-jump="kitchen">🍽️ Kitchen</button>
+      <button class="travel-chip" data-jump="playroom">🧩 Play</button>
+      <button class="travel-chip" data-jump="laundry">👕 Laundry</button>
+      <button class="travel-chip" data-jump="art_studio">🎨 Art</button>
+      <button class="travel-chip" data-jump="stage">🎤 Stage</button>
+      <button class="travel-chip" data-jump="car">🚗 Car</button>
+      <button class="travel-chip" data-jump="park">🌳 Park</button>
+      <button class="travel-chip" data-jump="bank">🏦 Bank</button>
+      <button class="travel-chip" data-jump="market">🏪 Shop</button>
+      <button class="travel-chip" data-jump="workshop">🔬 Lab</button>
+      <button class="travel-chip" data-jump="office">🏢 Office</button>
+      <button class="travel-chip" data-jump="rooftop">🚀 Roof</button>
+    </div>
+  </div>
+
+  <!-- SPEECH BUBBLE -->
+  <div id="speech-bubble" class="hidden"></div>
+
+  <!-- VIRTUAL TOUCH JOYSTICK (WALK / DRIVE) -->
+  <div id="joy-zone"><div id="joy-knob"></div></div>
+
+  <!-- BOTTOM-RIGHT CONTEXTUAL 3D ACTION BUTTON & QUICK MENU -->
+  <div class="right-controls">
+    <button id="btn-action">
+      <span class="big-ico" id="act-ico">⭐</span>
+      <span id="act-lbl">Jump</span>
+    </button>
+    <div class="sub-dock">
+      <button class="circle-btn" id="nav-missions" title="1,000 Missions">📋</button>
+      <button class="circle-btn" id="nav-game" title="Quick Mini-Game">🎮</button>
+      <button class="circle-btn" id="nav-shop" title="HQ Shop">🛒</button>
+      <button class="circle-btn" id="nav-stats" title="Stats">🏆</button>
+      <button class="circle-btn" id="nav-cam" title="Reset Camera">📷</button>
+    </div>
+  </div>
+
+  <!-- LIVE ROOM & OFFICE DESIGNER TOOLBAR -->
+  <div id="designer-bar">
+    <div style="font-size:12px;font-weight:900;margin-bottom:6px;display:flex;justify-content:space-between;">
+      <span id="des-title">🎨 Room & Office Designer (Tap floor to move item!)</span>
+    </div>
+    <div class="des-catalog" id="des-catalog"></div>
+    <div class="des-tools">
+      <button class="des-tool-btn" id="des-rot">🔄 Rotate</button>
+      <button class="des-tool-btn" id="des-col">🎨 Color</button>
+      <button class="des-tool-btn danger" id="des-del">🗑️ Delete</button>
+      <button class="des-tool-btn done" id="des-done">✅ Save & Done</button>
+    </div>
+  </div>
+
+  <!-- CONFETTI & STAMP FX -->
+  <canvas id="confetti-canvas"></canvas>
+  <div id="stamp-fx"><div class="stamp-badge" id="stamp-text">APPROVED!</div></div>
+
+  <!-- QUICK MINI-GAME MODAL -->
+  <div class="modal" id="modal-minigame">
+    <div class="sheet" id="mg-sheet">
+      <div class="sheet-head">
+        <h2 id="mg-title">Mini-Game</h2>
+        <button class="close-btn" id="mg-close">✕</button>
+      </div>
+      <div id="mg-body" class="mg-stage"></div>
+    </div>
+  </div>
+
+  <!-- 1,000 MISSIONS DECK MODAL -->
+  <div class="modal" id="modal-missions">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h2 id="deck-heading">📋 1,000 Missions (500 × 2)</h2>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <button class="mini-act orange" id="deck-lv-toggle">LV 1</button>
+          <button class="close-btn" data-close="modal-missions">✕</button>
+        </div>
+      </div>
+      <input class="search-input" id="deck-search" placeholder="Search English or বাংলা..." />
+      <div class="filter-bar" id="deck-filters"></div>
+      <div id="deck-list"></div>
+    </div>
+  </div>
+
+  <!-- HQ UPGRADE SHOP MODAL -->
+  <div class="modal" id="modal-shop">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h2 id="shop-heading">🛒 3D HQ Upgrade Shop</h2>
+        <button class="close-btn" data-close="modal-shop">✕</button>
+      </div>
+      <p id="shop-balance" style="text-align:center;font-weight:900;color:#b45309;margin:0 0 12px;"></p>
+      <div class="shop-grid" id="shop-grid"></div>
+    </div>
+  </div>
+
+  <!-- STATS & 7-DAY STREAK MODAL -->
+  <div class="modal" id="modal-stats">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h2 id="stats-heading">🏆 CEO Habit Progress</h2>
+        <button class="close-btn" data-close="modal-stats">✕</button>
+      </div>
+      <div class="stat-row">
+        <div class="stat-box"><div class="stat-num" id="st-done">0</div><div class="stat-lbl" data-i18n="approvedLbl">Approved</div></div>
+        <div class="stat-box"><div class="stat-num" id="st-streak">1</div><div class="stat-lbl" data-i18n="streakLbl">Day Streak</div></div>
+        <div class="stat-box"><div class="stat-num" id="st-coins">30</div><div class="stat-lbl" data-i18n="earnedLbl">Earned</div></div>
+      </div>
+      <div style="font-size:13px;font-weight:900;margin-bottom:6px;" id="week-lbl">Last 7 Days</div>
+      <div class="week-strip" id="week-strip"></div>
+      <div id="pillar-bars"></div>
+    </div>
+  </div>
+
+  <!-- PARENT PIN MODAL -->
+  <div class="modal" id="modal-pin">
+    <div class="sheet" style="max-width:350px;text-align:center;">
+      <div class="sheet-head">
+        <h2 id="pin-heading">🔒 Parent Gate</h2>
+        <button class="close-btn" data-close="modal-pin">✕</button>
+      </div>
+      <p style="font-size:13px;color:var(--muted);margin:0 0 10px;">Enter 4-digit Parent PIN (Default: <b>1234</b>)</p>
+      <input class="form-input" id="pin-input" type="password" inputmode="numeric" maxlength="4" placeholder="1234" style="text-align:center;font-size:24px;letter-spacing:10px;" />
+      <div id="pin-err" style="color:var(--red);font-size:12px;font-weight:800;min-height:18px;margin-bottom:8px;"></div>
+      <button class="btn-primary" id="btn-pin-ok" style="width:100%;">Unlock Parent Mode</button>
+    </div>
+  </div>
+
+  <!-- FULL PARENT CONTROL CENTER & 3D ACTIVITY FORM MODAL -->
+  <div class="modal" id="modal-parent">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h2>👨‍👩‍👧 Parent Control Center</h2>
+        <button class="close-btn" data-close="modal-parent">✕</button>
+      </div>
+
+      <div class="parent-tabs">
+        <button class="ptab-btn active" data-ptab="approvals">✅ Approvals</button>
+        <button class="ptab-btn" data-ptab="form">➕ 3D Activity Form</button>
+        <button class="ptab-btn" data-ptab="settings">⚙️ Settings</button>
+      </div>
+
+      <div id="pview-approvals">
+        <div id="pending-list"></div>
+        <button class="btn-success" id="btn-quick-approve" style="width:100%;margin-top:8px;">✅ Quick Approve Active Mission</button>
+      </div>
+
+      <div id="pview-form" style="display:none;">
+        <label class="form-label">English Activity Title *</label>
+        <input class="form-input" id="f-title-en" placeholder="e.g. Pack school water bottle" />
+
+        <label class="form-label">বাংলা শিরোনাম (Bangla Title)</label>
+        <input class="form-input" id="f-title-bn" placeholder="যেমন: স্কুলের পানির বোতল গোছানো" />
+
+        <div class="form-grid-2">
+          <div>
+            <label class="form-label">Executive Pillar</label>
+            <select class="form-select" id="f-pillar"></select>
+          </div>
+          <div>
+            <label class="form-label">3D World Room / Zone</label>
+            <select class="form-select" id="f-zone">
+              <option value="bedroom">🛏️ Bedroom</option>
+              <option value="bathroom">🛁 Bathroom</option>
+              <option value="kitchen">🍽️ Kitchen & Dining</option>
+              <option value="playroom">🧩 Living / Playroom</option>
+              <option value="hallway">🚪 Hallway</option>
+              <option value="laundry">👕 Laundry & Closet</option>
+              <option value="art_studio">🎨 Art & Craft Studio</option>
+              <option value="stage">🎤 Pitch & Music Stage</option>
+              <option value="park">🌳 Sunny Park</option>
+              <option value="bank">🏦 Baby CEO Bank</option>
+              <option value="market">🏪 Mini-Market</option>
+              <option value="workshop">🔬 Science & Lab</option>
+              <option value="office">🏢 Baby CEO Office</option>
+              <option value="rooftop">🚀 Rocket Pad</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div>
+            <label class="form-label">3D Gameplay Action</label>
+            <select class="form-select" id="f-interaction">
+              <option value="paint_art">🎨 Art Easel Painting & Stars</option>
+              <option value="playdough">⭐ Playdough & Shape Cutter</option>
+              <option value="music_pitch">🎤 Spotlight Music & Pitch Stage</option>
+              <option value="bank_vault">🏦 Bank Vault & Coin Jars</option>
+              <option value="checkout">🛒 Market Conveyor & Scanner</option>
+              <option value="car_ramp">🏎️ Car Ramp & Bridge Test</option>
+              <option value="science_lab">🔬 Float-or-Sink Science Lab</option>
+              <option value="cook_prep">🥣 Kitchen Mixing & Fruit Prep</option>
+              <option value="laundry_hang">👕 Laundry Rack & Folding</option>
+              <option value="pour">🫗 Pouring Station (Pitcher & Cup)</option>
+              <option value="sweep">🧹 Sweeping Crumbs (Broom & Dustpan)</option>
+              <option value="wipe">🧽 Wiping Spill (Shrinking Puddle)</option>
+              <option value="wash">🫧 Sink Wash & Bubbles</option>
+              <option value="water_plant">🌱 Water & Grow Plant</option>
+              <option value="serve_table">🍽️ Set Table / Serve Food</option>
+              <option value="exercise">🤸 Exercise / Dance / Freeze</option>
+              <option value="decide">🔨 3D Choice Pedestals</option>
+              <option value="sort">🧩 3D Rule-Switch Bins</option>
+              <option value="build">🧱 3D Build Mat</option>
+              <option value="npc">👋 Living NPC Greet & Turn</option>
+              <option value="memory">🧠 3D Memory Tray</option>
+              <option value="patience">🚀 Rocket Patience Timer</option>
+            </select>
+          </div>
+          <div>
+            <label class="form-label">3D Person / Companion</label>
+            <select class="form-select" id="f-npc">
+              <option value="none">None (Solo + Chip)</option>
+              <option value="mom">👩 Mom</option>
+              <option value="dad">👨 Dad</option>
+              <option value="friend">🧒 Friend / Sibling</option>
+              <option value="shopkeeper">🏪 Shopkeeper</option>
+              <option value="teddy">🧸 Teddy Buddy</option>
+              <option value="puppy">🐶 Office Puppy</option>
+            </select>
+          </div>
+        </div>
+
+        <label class="form-label">English Description & Voice Instruction</label>
+        <textarea class="form-textarea" id="f-desc-en" placeholder="What should the child do in real life?"></textarea>
+
+        <label class="form-label">বাংলা বর্ণনা ও ভয়েস নির্দেশনা (Bangla Voice Script)</label>
+        <textarea class="form-textarea" id="f-desc-bn" placeholder="বস, আজকের এই কাজটি বাস্তবে সুন্দর করে শেষ করো!"></textarea>
+
+        <div class="form-grid-2">
+          <div>
+            <label class="form-label">English Hint</label>
+            <input class="form-input" id="f-hint-en" placeholder="Helpful tip" />
+          </div>
+          <div>
+            <label class="form-label">বাংলা হিন্ট</label>
+            <input class="form-input" id="f-hint-bn" placeholder="সহজ টিপস" />
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div>
+            <label class="form-label">LV 1 Coins</label>
+            <input class="form-input" id="f-c1" type="number" min="5" max="100" value="15" />
+          </div>
+          <div>
+            <label class="form-label">LV 2 Coins</label>
+            <input class="form-input" id="f-c2" type="number" min="10" max="200" value="30" />
+          </div>
+        </div>
+
+        <button class="btn-primary" id="btn-save-activity" style="width:100%;">+ Save & Spawn 3D Activity</button>
+
+        <div style="margin-top:12px;">
+          <div style="font-size:12px;font-weight:900;margin-bottom:6px;">Your Custom 3D Activities (<span id="custom-cnt">0</span>)</div>
+          <div id="custom-list"></div>
+        </div>
+      </div>
+
+      <div id="pview-settings" style="display:none;">
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <button class="btn-gold" id="btn-bonus-20">🪙 Award +20 Bonus Coins</button>
+          <button class="btn-primary" id="btn-change-pin">🔑 Change 4-Digit Parent PIN</button>
+          <button class="btn-primary" id="btn-export-json" style="background:#1e3c72;">💾 Export Custom Activities & 3D Layouts (JSON)</button>
+          <button class="btn-danger" id="btn-reset-data">🗑️ Reset Coins & Progress</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Offline Three.js (bundled in APK by GitHub Actions, with automatic CDN fallback for local PC preview) -->
+  <script src="three.min.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/three@0.152.2/build/three.min.js';document.head.appendChild(s);"></script>
+  <script src="missions.js"></script>
+  <script src="props3d.js"></script>
+  <script src="world3d.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

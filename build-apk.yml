@@ -1,0 +1,105 @@
+name: Build Baby CEO City 3D Android APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+    inputs:
+      neural_voice_missions:
+        description: 'Neural EN+BN MP3 voices count (0 = Android TTS only, 30 = fast flagship pack, 500 = all)'
+        required: false
+        default: '30'
+        type: string
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Install Capacitor & Three.js dependencies
+        run: npm install
+
+      - name: Prepare www folder from flat uploaded files + offline Three.js
+        shell: bash
+        run: |
+          shopt -s nullglob
+          mkdir -p www
+
+          cp -f node_modules/three/build/three.min.js www/three.min.js
+
+          for f in index.html styles.css props3d.js world3d.js app.js missions.js missions.json manifest.json sw.js \
+                   icon-192.png icon-512.png adaptive-fg.png adaptive-bg.png *.wav; do
+            if [ -f "$f" ]; then
+              cp -f "$f" "www/$f"
+            fi
+          done
+
+          echo "Verifying required 3D app files..."
+          for req in package.json capacitor.config.json www/three.min.js www/index.html www/props3d.js www/world3d.js www/app.js www/missions.js; do
+            if [ ! -f "$req" ]; then
+              echo "ERROR: Missing required file: $req"
+              ls -la
+              exit 1
+            fi
+          done
+          echo "All 3D Open-World app files verified!"
+
+      - name: Optionally generate warm Neural EN + বাংলা MP3 voices
+        env:
+          VOICE_COUNT: ${{ github.event.inputs.neural_voice_missions || '30' }}
+        run: |
+          if [ "$VOICE_COUNT" != "0" ] && [ -f "generate_voices.py" ]; then
+            python3 -m pip install --quiet edge-tts || true
+            python3 generate_voices.py --limit "$VOICE_COUNT" || true
+          fi
+
+      - name: Create & sync Android project
+        run: |
+          npx cap add android
+          npx cap sync android
+
+      - name: Patch native Android TTS bridge & WebGL hardware acceleration
+        run: |
+          if [ -f "patch_android.py" ]; then
+            python3 patch_android.py
+          fi
+
+      - name: Apply Pixar Baby CEO Android launcher icons
+        run: |
+          if [ -f "resize_icons.py" ]; then
+            python3 -m pip install --quiet pillow || true
+            python3 resize_icons.py || true
+          fi
+
+      - name: Ensure Android SDK 34 platform & build-tools
+        run: |
+          if [ -d "$ANDROID_HOME/cmdline-tools/latest/bin" ]; then
+            yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
+            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "build-tools;34.0.0" || true
+          fi
+
+      - name: Compile Android APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload downloadable 3D APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: BabyCEO-City-3D-Android-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 30
